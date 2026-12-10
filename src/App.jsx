@@ -12,8 +12,8 @@ import ContactPage from "./pages/ContactPage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
 import CartToast from "./components/cart/CartToast.jsx";
 import DeliveryPage from "./pages/DeliveryPage.jsx";
-import ReturnsPage from "./pages/ReturnsPage.jsx";
-import WarrantyPage from "./pages/WarrantyPage.jsx";
+//import ReturnsPage from "./pages/ReturnsPage.jsx";
+//import WarrantyPage from "./pages/WarrantyPage.jsx";
 import PrivacyPage from "./pages/PrivacyPage.jsx";
 import AdminProductEditPage from "./admin/pages/AdminProductEditPage.jsx";
 import WhatsAppButton from "./components/common/WhatsAppButton";
@@ -30,7 +30,7 @@ import AdminLoginPage from "./admin/pages/AdminLoginPage.jsx";
 import DashboardPage from "./admin/pages/DashboardPage.jsx";
 import AdminProductsPage from "./admin/pages/AdminProductsPage.jsx";
 import AdminProductFormPage from "./admin/pages/AdminProductFormPage.jsx";
-import AdminInventoryPage from "./admin/pages/AdminInventoryPage.jsx";
+//import AdminInventoryPage from "./admin/pages/AdminInventoryPage.jsx";
 import AdminPlaceholderPage from "./admin/pages/AdminPlaceholderPage.jsx";
 import AdminOrdersPage from "./admin/pages/AdminOrdersPage.jsx";
 
@@ -76,9 +76,7 @@ export default function App() {
         <Route path="/checkout" element={<CheckoutPage />} />
         <Route path="/order-confirmation/:orderNumber" element={<OrderConfirmationPage />} />
         <Route path="/contact" element={<ContactPage />} />
-        <Route path="/delivery" element={<DeliveryPage />} />
-        <Route path="/returns" element={<ReturnsPage />} />
-        <Route path="/warranty" element={<WarrantyPage />} />
+        <Route path="/delivery" element={<DeliveryPage />} />     
         <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
@@ -89,8 +87,7 @@ export default function App() {
         <Route index element={<DashboardPage />} />
         <Route path="products" element={<AdminProductsPage />} />
         <Route path="products/new" element={<AdminProductFormPage />} />
-        <Route path="products/:id/edit" element={<AdminProductEditPage />} />
-        <Route path="inventory" element={<AdminInventoryPage />} />
+        <Route path="products/:id/edit" element={<AdminProductEditPage />} />      
         <Route path="orders" element={<AdminOrdersPage />} />
         <Route path="customers" element={<AdminPlaceholderPage title="Customer Database" />} />
         <Route path="settings" element={<AdminPlaceholderPage title="Store Settings" />} />

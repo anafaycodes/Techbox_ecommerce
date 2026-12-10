@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { Link, NavLink, Outlet, useNavigate, useLocation } from "react-router-dom";
-import { LayoutDashboard, Smartphone, Package, ShoppingCart, Users, Settings, LogOut, Menu, X } from "lucide-react";
+import { LayoutDashboard, Smartphone, ShoppingCart, Users, Settings, LogOut, Menu, X } from "lucide-react";
 
 const navItems = [
   { to: "/admin", label: "Dashboard", icon: LayoutDashboard, end: true },
   { to: "/admin/products", label: "Products", icon: Smartphone },
-  { to: "/admin/inventory", label: "Inventory", icon: Package },
+  //{ to: "/admin/inventory", label: "Inventory", icon: Package },
   { to: "/admin/orders", label: "Orders", icon: ShoppingCart },
   { to: "/admin/customers", label: "Customers", icon: Users },
   { to: "/admin/settings", label: "Settings", icon: Settings },

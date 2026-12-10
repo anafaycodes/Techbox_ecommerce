@@ -6,6 +6,9 @@ import { Loader2 } from "lucide-react";
 export default function AdminOrdersPage() {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
+  
+  // 1. ADDED THE STATE FOR THE FILTER HERE
+  const [statusFilter, setStatusFilter] = useState("All");
 
   useEffect(() => {
     getOrders()
@@ -14,15 +17,19 @@ export default function AdminOrdersPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  // 1. THIS IS WHERE THE HANDLER FUNCTION GOES
-    const handleStatusChange = async (orderId, newStatus) => {
+  const handleStatusChange = async (orderId, newStatus) => {
     try {
       await updateOrderStatus(orderId, newStatus);
       setOrders(orders.map(o => o.id === orderId ? { ...o, status: newStatus } : o));
     } catch (error) {
-      alert(`Failed to update status:\n${error.message}`); // <-- SHOWS THE REAL ERROR
+      alert(`Failed to update status:\n${error.message}`);
     }
   };
+
+  // 2. ADDED THE FILTER LOGIC HERE
+  const displayedOrders = statusFilter === "All" 
+    ? orders 
+    : orders.filter(o => o.status === statusFilter);
 
   if (loading) {
     return (
@@ -34,7 +41,24 @@ export default function AdminOrdersPage() {
 
   return (
     <div className="tb-admin-card">
-      <h2 style={{ fontSize: "var(--fs-lg)", marginBottom: "var(--space-4)" }}>Customer Orders</h2>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "var(--space-4)" }}>
+        <h2 style={{ fontSize: "var(--fs-lg)" }}>Customer Orders</h2>
+        
+        {/* 3. ADDED THE FILTER DROPDOWN HERE */}
+        <div>
+          <select 
+            value={statusFilter} 
+            onChange={(e) => setStatusFilter(e.target.value)}
+            className="tb-filter-select"
+            style={{ padding: "8px 16px" }}
+          >
+            <option value="All">All Orders</option>
+            <option value="Pending">Pending Only</option>
+            <option value="Dispatched">Dispatched Only</option>
+            <option value="Delivered">Delivered Only</option>
+          </select>
+        </div>
+      </div>
       
       <div style={{ overflowX: "auto" }}>
         <table className="tb-admin-table">
@@ -50,14 +74,15 @@ export default function AdminOrdersPage() {
             </tr>
           </thead>
           <tbody>
-            {orders.length === 0 ? (
+            {/* 4. CHANGED TO USE displayedOrders INSTEAD OF orders */}
+            {displayedOrders.length === 0 ? (
               <tr>
                 <td colSpan="7" style={{ textAlign: "center", padding: "var(--space-6)", color: "var(--color-muted)" }}>
                   No orders found.
                 </td>
               </tr>
             ) : (
-              orders.map((order) => (
+              displayedOrders.map((order) => (
                 <tr key={order.id}>
                   <td style={{ fontWeight: 500, fontSize: "12px" }}>{order.id.split('-')[0]}...</td>
                   <td>{order.customerName}</td>
@@ -67,8 +92,6 @@ export default function AdminOrdersPage() {
                   </td>
                   <td>{order.items.reduce((sum, item) => sum + item.quantity, 0)}</td>
                   <td style={{ fontWeight: 600 }}>{formatPKR(order.totalAmount)}</td>
-                  
-                  {/* 2. THIS IS WHERE THE DROPDOWN GOES */}
                   <td>
                     <select 
                       value={order.status} 
@@ -77,7 +100,8 @@ export default function AdminOrdersPage() {
                       style={{ 
                         background: order.status === "Delivered" ? "#D4EDDA" : "#FFF3CD",
                         color: order.status === "Delivered" ? "#155724" : "#856404",
-                        border: "none", cursor: "pointer", outline: "none", padding: "6px"
+                        border: "none", cursor: "pointer", outline: "none", padding: "6px",
+                        borderRadius: "var(--radius-pill)", fontWeight: 600, fontSize: "11px", textTransform: "uppercase"
                       }}
                     >
                       <option value="Pending">Pending</option>
@@ -87,7 +111,6 @@ export default function AdminOrdersPage() {
                       <option value="Cancelled">Cancelled</option>
                     </select>
                   </td>
-
                 </tr>
               ))
             )}

@@ -19,7 +19,10 @@ html {
     transition-duration: 0.01ms !important;
   }
 }
-
+main {
+  background: var(--color-ivory);
+  min-height: 60vh; /* Ensures the footer doesn't jump up if the page is short */
+}
 body {
   margin: 0;
   font-family: var(--font-sans);
@@ -202,18 +205,28 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
   .tb-navbar__links, .tb-navbar__search { display: none; }
   .tb-navbar__mobile-toggle { display: inline-flex; }
   .tb-navbar__mobile {
-    display: flex;
-    flex-direction: column;
-    padding: var(--space-4) var(--content-pad);
-    background: var(--color-midnight);
-    border-top: 1px solid var(--border-dark);
-    gap: var(--space-3);
-  }
-  .tb-navbar__mobile-link {
-    color: rgba(255, 255, 255, 0.85);
-    font-size: var(--fs-lg);
-    padding: var(--space-2) 0;
-  }
+  position: fixed;        /* Takes it out of the normal flow */
+  top: 80px;              /* Starts right below the navbar */
+  left: 0;
+  right: 0;
+  bottom: 0;              /* Stretches to the bottom of the screen */
+  background: var(--color-midnight);
+  z-index: 100;            /* Ensures it sits above the page content */
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-5) var(--content-pad);
+  gap: var(--space-5);
+  overflow-y: auto;       /* Allows scrolling ONLY inside the menu if it's too long */
+}
+
+.tb-navbar__mobile-link {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: var(--fs-lg); /* Reduced from fs-xl (22px) to fs-lg (18px) */
+  font-weight: 400; /* Lighter weight looks more premium */
+  letter-spacing: 0.02em;
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--border-dark);
+}
 }
 
 .tb-hero {
@@ -433,7 +446,7 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--space-7);
-  align-items: center;
+  align-items: stretch; /* <-- Changed from center to stretch */
 }
 .tb-store__title {
   font-size: clamp(1.75rem, 3.2vw, 2.5rem);
@@ -592,7 +605,7 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 /* --- PHASE 2 TOAST STYLES --- */
 .tb-toast {
   position: fixed;
-  bottom: 24px;
+  bottom: 100px;
   right: 24px;
   background: var(--color-midnight);
   color: var(--color-white);
@@ -849,4 +862,125 @@ a, button, [role="button"], select, input[type="submit"], .tb-btn, .tb-filter-se
 /* 3. Text Inputs (Keep the standard text cursor for easy typing) */
 input[type="text"], input[type="email"], input[type="number"], input[type="search"], textarea {
   cursor: text;
+}
+/* --- MOBILE RESPONSIVENESS FIXES --- */
+@media (max-width: 900px) {
+  /* 1. Force the Hero to stack vertically */
+  .tb-hero__inner {
+    grid-template-columns: 1fr !important; 
+    gap: var(--space-6) !important;
+    text-align: center;
+  }
+
+  /* 2. Center the hero text and buttons */
+  .tb-hero__copy {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  .tb-hero__subtitle {
+    text-align: center;
+  }
+
+  /* 3. Fix the hero buttons to be full width */
+  .tb-hero__ctas {
+    flex-direction: column;
+    width: 100%;
+    max-width: 300px;
+    margin: 0 auto var(--space-5) auto;
+  }
+  
+  .tb-hero__ctas .tb-btn {
+    width: 100%;
+  }
+
+  /* 4. Scale down the floating phone so it doesn't take over the screen */
+  .tb-hero__visual {
+    height: 300px !important; /* Much shorter on mobile */
+    margin-top: var(--space-4);
+  }
+
+  .tb-hero-phone {
+    width: 140px !important; /* Scaled down from 220px */
+    height: 280px !important; /* Scaled down from 440px */
+    border-radius: 25px !important;
+  }
+
+  .tb-hero-phone__notch {
+    width: 50px !important;
+    height: 15px !important;
+  }
+
+  .tb-hero-glow {
+    width: 200px !important;
+    height: 200px !important;
+  }
+
+  /* 5. Fix Navbar overlapping in landscape */
+  .tb-navbar__links {
+    display: none !important; /* Force hide desktop links */
+  }
+  .tb-navbar__mobile-toggle {
+    display: inline-flex !important;
+  }
+  
+  /* 6. Fix Hero padding on mobile */
+  .tb-hero {
+    padding-top: 30px !important;
+    padding-bottom: 50px !important;
+  }
+
+  /* 7. Fix brand strip spacing */
+  .tb-brand-strip__group {
+    gap: 50px !important;
+    padding-right: 50px !important;
+  }
+  /* Fix Navbar Icon Spacing on Mobile */
+  .tb-navbar__inner {
+    justify-content: space-between !important;
+  }
+  
+  .tb-navbar__actions {
+    gap: var(--space-4) !important; /* Increased gap between cart and menu */
+  }
+
+  .tb-navbar__cart, 
+  .tb-navbar__mobile-toggle {
+    padding: 8px; /* Gives a larger, more comfortable tap target */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+}
+/* --- FINAL MOBILE RESPONSIVENESS & BRAND LOGO FIXES --- */
+@media (max-width: 900px) {
+  .tb-hero__inner { grid-template-columns: 1fr !important; gap: var(--space-6) !important; text-align: center; }
+  .tb-hero__copy { display: flex; flex-direction: column; align-items: center; }
+  .tb-hero__subtitle { text-align: center; }
+  .tb-hero__ctas { flex-direction: column; width: 100%; max-width: 300px; margin: 0 auto var(--space-5) auto; }
+  .tb-hero__ctas .tb-btn { width: 100%; }
+  .tb-hero__visual { height: 300px !important; margin-top: var(--space-4); }
+  .tb-hero-phone { width: 140px !important; height: 280px !important; border-radius: 25px !important; }
+  .tb-hero-phone__notch { width: 50px !important; height: 15px !important; }
+  .tb-hero-glow { width: 200px !important; height: 200px !important; }
+  .tb-hero { padding-top: 30px !important; padding-bottom: 50px !important; }
+  
+  .tb-brand-strip__link { height: 20px !important; }
+  .tb-brand-strip__group { gap: 40px !important; padding-right: 40px !important; }
+}
+
+/* --- SHOP SIDEBAR RESPONSIVENESS --- */
+@media (max-width: 900px) {
+  .shop-layout {
+    grid-template-columns: 1fr !important; /* Stacks vertically */
+    gap: var(--space-5) !important;
+  }
+  
+  .shop-sidebar {
+    position: static !important; /* Removes sticky positioning on mobile */
+    order: -1; /* Moves the filter box ABOVE the products on mobile */
+    margin-bottom: var(--space-4);
+  }
 }

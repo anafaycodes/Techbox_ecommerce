@@ -10,15 +10,14 @@ import ScrollReveal from "../components/common/ScrollReveal";
 import Button from "../components/common/Button";
 import { useCart } from "../context/CartContext";
 
-// Replaced text brands with premium SVG logos
 const premiumBrands = [
   { name: "Apple", logo: "https://cdn.simpleicons.org/apple/ffffff", scale: 1 },
-  { name: "Samsung", logo: "https://cdn.simpleicons.org/samsung/ffffff", scale: 2.5 }, // Made much bigger
-  { name: "Google", logo: "https://cdn.simpleicons.org/google/ffffff", scale: 1.2 },
-  { name: "OnePlus", logo: "https://cdn.simpleicons.org/oneplus/ffffff", scale: 1.3 },
-  { name: "Xiaomi", logo: "https://cdn.simpleicons.org/xiaomi/ffffff", scale: 1.2 },
-  { name: "Oppo", logo: "https://cdn.simpleicons.org/oppo/ffffff", scale: 2.2 }, // Made bigger
-  { name: "Vivo", logo: "https://cdn.simpleicons.org/vivo/ffffff", scale: 2.2 }, // Made bigger
+  { name: "Samsung", logo: "https://cdn.simpleicons.org/samsung/ffffff", scale: 1.8 }, // Reduced from 2.5
+  { name: "Google", logo: "https://cdn.simpleicons.org/google/ffffff", scale: 1.1 }, // Reduced from 1.2
+  { name: "OnePlus", logo: "https://cdn.simpleicons.org/oneplus/ffffff", scale: 1.2 }, // Reduced from 1.3
+  { name: "Xiaomi", logo: "https://cdn.simpleicons.org/xiaomi/ffffff", scale: 1.1 }, // Reduced from 1.2
+  { name: "Oppo", logo: "https://cdn.simpleicons.org/oppo/ffffff", scale: 1.6 }, // Reduced from 2.2
+  { name: "Vivo", logo: "https://cdn.simpleicons.org/vivo/ffffff", scale: 1.6 }, // Reduced from 2.2
   { name: "Huawei", logo: "https://cdn.simpleicons.org/huawei/ffffff", scale: 1.2 }
 ];
 
@@ -92,7 +91,6 @@ export default function HomePage() {
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
           >
-            {/* If a real featured product exists, show it. Otherwise, show the premium animated fallback */}
             {featured.image ? (
               <>
                 <img src={featured.image} alt={featured.name} />
@@ -105,17 +103,25 @@ export default function HomePage() {
                 </div>
               </>
             ) : (
-              /* PREMIUM FLOATING PHONE FALLBACK */
               <div className="tb-hero-fallback">
                 <div className="tb-hero-glow" />
                 <motion.div
                   className="tb-hero-phone"
-                  animate={reduced ? {} : { y: [0, -15, 0] }}
-                  transition={{ repeat: Infinity, duration: 5, ease: "easeInOut" }}
+                  animate={reduced ? {} : { y: [0, -10, 0] }}
+                  transition={{ repeat: Infinity, duration: 6, ease: "easeInOut" }}
                 >
-                  <div className="tb-hero-phone__notch" />
+                                   <div className="tb-hero-phone__notch" />
                   <div className="tb-hero-phone__screen">
-                    <div className="tb-hero-phone__logo">TECHBOX</div>
+                    <img 
+                      src="/logo.png.png" 
+                      alt="Techbox Logo" 
+                      style={{ 
+                        width: "170px", /* Adjust this if you want it bigger or smaller */
+                        height: "auto", 
+                        objectFit: "contain",
+                        opacity: 0.9 
+                      }} 
+                    />
                   </div>
                 </motion.div>
                 
@@ -130,10 +136,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* PREMIUM HORIZONTAL SCROLLING BRAND STRIP */}
-                 <section className="tb-brand-strip" aria-label="Shop by brand">
+      <section className="tb-brand-strip" aria-label="Shop by brand">
         <div className="tb-brand-strip__marquee">
-          {/* First Group */}
           <div className="tb-brand-strip__group">
             {premiumBrands.map((b, index) => (
               <Link key={index} to={`/shop?brand=${encodeURIComponent(b.name)}`} className="tb-brand-strip__link">
@@ -141,7 +145,6 @@ export default function HomePage() {
               </Link>
             ))}
           </div>
-          {/* Second Group (Duplicate for seamless loop) */}
           <div className="tb-brand-strip__group" aria-hidden="true">
             {premiumBrands.map((b, index) => (
               <Link key={index} to={`/shop?brand=${encodeURIComponent(b.name)}`} className="tb-brand-strip__link">
@@ -231,9 +234,24 @@ export default function HomePage() {
               <Button to="/contact" variant="ghost">Directions</Button>
             </div>
           </ScrollReveal>
-          <ScrollReveal delay={0.15}>
-            <div className="tb-store__visual" role="img" aria-label="Store location illustration">
-              Star City Mall · Saddar
+                    <ScrollReveal delay={0.15}>
+            <div style={{ 
+              borderRadius: "var(--radius-lg)", 
+              overflow: "hidden", 
+              border: "1px solid var(--border-dark)", 
+              width: "100%",
+              height: "400px" /* Gives the map a fixed, reliable height */
+            }}>
+              <iframe
+                title="Techbox Store Location"
+                src="https://www.google.com/maps?q=24.86432,67.02612&output=embed"
+                width="100%"
+                height="100%"
+                style={{ border: 0 }}
+                allowFullScreen=""
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+              ></iframe>
             </div>
           </ScrollReveal>
         </div>

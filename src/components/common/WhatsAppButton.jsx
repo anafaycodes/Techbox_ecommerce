@@ -2,7 +2,7 @@ import React from "react";
 
 export default function WhatsAppButton() {
   // ⚠️ REPLACE THIS WITH THE REAL TECHBOX WHATSAPP NUMBER (with country code, no +)
-  const phoneNumber = "923001234567"; 
+  const phoneNumber = "923162307253"; 
   
   // Pre-filled message the customer will send
   const message = "Hi Techbox! I'm browsing your website and I have a question about a phone.";

@@ -70,8 +70,7 @@ export default function AdminProductsPage() {
               <tr>
                 <th>Product</th>
                 <th>SKU</th>
-                <th>Price</th>
-                <th>Stock</th>
+                <th>Price</th>               
                 <th>Status</th>
                 <th>Actions</th>
               </tr>
@@ -93,8 +92,7 @@ export default function AdminProductsPage() {
                       </div>
                     </td>
                     <td style={{ color: "var(--color-muted)", fontSize: "var(--fs-sm)" }}>{p.sku}</td>
-                    <td>{formatPKR(p.price)}</td>
-                    <td>{p.stockQuantity}</td>
+                    <td>{formatPKR(p.price)}</td>                    
                     <td>
                       <span className={`tb-badge ${p.isActive ? "tb-badge--delivered" : "tb-badge--pending"}`}>
                         {p.isActive ? "Active" : "Draft"}

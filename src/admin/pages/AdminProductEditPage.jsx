@@ -9,18 +9,19 @@ export default function AdminProductEditPage() {
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(true);
   
+  // 1. Removed 'stock' from the initial state
   const [formData, setFormData] = useState({
-    id: "", name: "", brand: "Apple", category: "iPhone", description: "", price: "", stock: "", sku: ""
+    id: "", name: "", brand: "Apple", category: "iPhone", description: "", price: "", sku: ""
   });
   
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
 
   useEffect(() => {
-    // Fetch all products and find the one we want to edit
     getProducts().then(data => {
       const product = data.find(p => p.id === id);
       if (product) {
+        // 2. Removed 'stock' from the data mapping
         setFormData({
           id: product.id,
           name: product.name,
@@ -28,7 +29,6 @@ export default function AdminProductEditPage() {
           category: product.category,
           description: product.description,
           price: product.price,
-          stock: product.stockQuantity,
           sku: product.sku
         });
         setImagePreview(product.imageUrl);
@@ -52,22 +52,22 @@ export default function AdminProductEditPage() {
     setLoading(true);
 
     try {
-      let finalImageUrl = imagePreview; // Default to existing image
+      let finalImageUrl = imagePreview; 
 
-      // If user selected a NEW image, upload it
       if (imageFile) {
         const uploadRes = await uploadImage(imageFile);
         finalImageUrl = uploadRes.url;
       }
 
+      // 3. Forced stockQuantity to 9999
       const productData = {
         id: formData.id,
         name: formData.name,
         brand: formData.brand,
-        category: formData.brand === "Apple" ? "iPhone" : "Android",
+        category: formData.category,
         description: formData.description,
         price: parseFloat(formData.price) || 0,
-        stockQuantity: parseInt(formData.stock) || 0,
+        stockQuantity: 9999, // <-- Fixed here
         sku: formData.sku,
         imageUrl: finalImageUrl,
         isActive: true
@@ -101,20 +101,25 @@ export default function AdminProductEditPage() {
           </div>
           <div className="tb-admin-field">
             <label>Brand</label>
-            <select name="brand" value={formData.brand} onChange={handleChange} required>
-              <option value="Apple">Apple</option>
-              <option value="Samsung">Samsung</option>
-              <option value="Google">Google</option>
+            <input type="text" name="brand" value={formData.brand} onChange={handleChange} required list="brand-options" />
+            <datalist id="brand-options">
+              <option value="Apple" /><option value="Samsung" /><option value="Google" />
+              <option value="OnePlus" /><option value="Xiaomi" /><option value="Tecno" /><option value="Infinix" />
+            </datalist>
+          </div>
+          <div className="tb-admin-field">
+            <label>Category</label>
+            <select name="category" value={formData.category} onChange={handleChange} required className="tb-filter-select" style={{ width: "100%", padding: "12px 16px" }}>
+              <option value="iPhone">iPhone</option>
+              <option value="Android">Android</option>
+              <option value="Accessories">Accessories</option>
             </select>
           </div>
           <div className="tb-admin-field">
             <label>Price (PKR)</label>
             <input type="number" name="price" value={formData.price} onChange={handleChange} required />
           </div>
-          <div className="tb-admin-field">
-            <label>Stock Quantity</label>
-            <input type="number" name="stock" value={formData.stock} onChange={handleChange} required />
-          </div>
+          {/* 4. The Stock Quantity input field was deleted from here */}
         </div>
 
         <div className="tb-admin-field">

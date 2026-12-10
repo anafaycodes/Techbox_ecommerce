@@ -27,79 +27,90 @@ export default function Navbar() {
     setMobileOpen(false);
   }, [location.pathname, location.search]);
 
-  return (
-    <header className={`tb-navbar ${scrolled ? "is-scrolled" : ""}`}>
-      <div className="tb-container tb-navbar__inner">
-        
-        {/* LOGO */}
-        <Link to="/" className="tb-navbar__brand" aria-label="Techbox home" style={{ display: "flex", alignItems: "center", height: "100%" }}>
-          <img 
-            src="/logo.png.png" 
-            alt="Techbox" 
-            style={{ 
-              height: "90px", 
-              width: "auto", 
-              objectFit: "contain",
-              marginTop: "8px",
-              marginBottom: "8px"
-            }} 
-          />
-        </Link>
+  // Lock body scroll when mobile menu is open
+  useEffect(() => {
+    if (mobileOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "unset";
+    }
+    return () => { document.body.style.overflow = "unset"; };
+  }, [mobileOpen]);
 
-        {/* DESKTOP LINKS */}
-        <nav className="tb-navbar__links" aria-label="Primary">
+  return (
+    <>
+      <header className={`tb-navbar ${scrolled ? "is-scrolled" : ""}`}>
+        <div className="tb-container tb-navbar__inner">
+          
+          {/* LOGO */}
+          <Link to="/" className="tb-navbar__brand" aria-label="Techbox home" style={{ display: "flex", alignItems: "center", height: "100%" }}>
+            <img 
+              src="/logo.png.png" 
+              alt="Techbox" 
+              style={{ height: "65px", width: "auto", objectFit: "contain", marginTop: "8px" }} 
+            />
+          </Link>
+
+          {/* DESKTOP LINKS */}
+          <nav className="tb-navbar__links" aria-label="Primary">
+            {navLinks.map((l) => (
+              <Link 
+                key={l.to} 
+                to={l.to} 
+                className={`tb-navbar__link ${location.pathname + location.search === l.to ? "active" : ""}`}
+              >
+                {l.label}
+              </Link>
+            ))}
+          </nav>
+
+          {/* ACTIONS */}
+          <div className="tb-navbar__actions">
+            <div className="tb-navbar__search" role="search">
+              <Search size={16} aria-hidden="true" />
+              <input
+                type="search"
+                placeholder="Search phones"
+                aria-label="Search phones"
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && e.currentTarget.value.trim()) {
+                    navigate(`/shop?q=${encodeURIComponent(e.currentTarget.value.trim())}`);
+                  }
+                }}
+              />
+            </div>
+            <Link to="/cart" className="tb-navbar__cart" aria-label={`Cart, ${cartCount} items`}>
+              <ShoppingBag size={22} aria-hidden="true" />
+              {cartCount > 0 && <span className="tb-navbar__cart-badge">{cartCount}</span>}
+            </Link>
+            <button
+              type="button"
+              className="tb-navbar__mobile-toggle"
+              aria-label={mobileOpen ? "Close menu" : "Open menu"}
+              aria-expanded={mobileOpen}
+              onClick={() => setMobileOpen((v) => !v)}
+            >
+              {mobileOpen ? <X size={22} /> : <Menu size={22} />}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* MOBILE MENU (Outside the header for fixed positioning) */}
+      {mobileOpen && (
+        <nav className="tb-navbar__mobile" aria-label="Mobile primary">
           {navLinks.map((l) => (
             <Link 
               key={l.to} 
               to={l.to} 
-              className={`tb-navbar__link ${location.pathname + location.search === l.to ? "active" : ""}`}
+              onClick={() => setMobileOpen(false)} 
+              className="tb-navbar__mobile-link"
             >
               {l.label}
             </Link>
           ))}
         </nav>
-
-        {/* ACTIONS */}
-        <div className="tb-navbar__actions">
-          <div className="tb-navbar__search" role="search">
-            <Search size={16} aria-hidden="true" />
-            <input
-              type="search"
-              placeholder="Search phones"
-              aria-label="Search phones"
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && e.currentTarget.value.trim()) {
-                  navigate(`/shop?q=${encodeURIComponent(e.currentTarget.value.trim())}`);
-                }
-              }}
-            />
-          </div>
-          <Link to="/cart" className="tb-navbar__cart" aria-label={`Cart, ${cartCount} items`}>
-            <ShoppingBag size={20} aria-hidden="true" />
-            {cartCount > 0 && <span className="tb-navbar__cart-badge">{cartCount}</span>}
-          </Link>
-          <button
-            type="button"
-            className="tb-navbar__mobile-toggle"
-            aria-label={mobileOpen ? "Close menu" : "Open menu"}
-            aria-expanded={mobileOpen}
-            onClick={() => setMobileOpen((v) => !v)}
-          >
-            {mobileOpen ? <X size={22} /> : <Menu size={22} />}
-          </button>
-        </div>
-      </div>
-
-      {/* MOBILE MENU */}
-      {mobileOpen && (
-        <nav className="tb-navbar__mobile" aria-label="Mobile primary">
-          {navLinks.map((l) => (
-            <Link key={l.to} to={l.to} className="tb-navbar__mobile-link">
-              {l.label}
-            </Link>
-          ))}
-        </nav>
       )}
-    </header>
+    </>
   );
 }

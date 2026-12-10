@@ -2,7 +2,7 @@ import { MapPin, Clock, MessageCircle } from "lucide-react";
 
 export default function ContactPage() {
   // ⚠️ REPLACE THIS WITH THE REAL TECHBOX WHATSAPP NUMBER
-  const phoneNumber = "923001234567"; 
+  const phoneNumber = "923162307253"; 
   const message = "Hi Techbox, I would like to inquire about a phone.";
   const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
 

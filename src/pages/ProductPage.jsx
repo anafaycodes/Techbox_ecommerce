@@ -1,17 +1,23 @@
 import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
-//import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ShieldCheck, Truck, Headset } from "lucide-react";
 import { formatPKR } from "../data/demoProducts";
 import { getProducts } from "../services/apiClient";
 import { useCart } from "../context/CartContext";
-import { ArrowLeft, ShieldCheck, Truck, Headset } from "lucide-react";
 
 export default function ProductPage() {
-  const { slug } = useParams(); // This is actually the product ID from the database
+  const { slug } = useParams(); 
   const { addToCart } = useCart();
   
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
+
+  // Helper to extract storage from name/description (e.g. "256GB", "1TB")
+  const extractStorage = (name, desc) => {
+    const text = `${name} ${desc}`;
+    const match = text.match(/\b(64|128|256|512)GB\b|\b1TB\b/i);
+    return match ? match[0].toUpperCase() : null;
+  };
 
   useEffect(() => {
     getProducts()
@@ -44,7 +50,7 @@ export default function ProductPage() {
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "var(--space-8)", alignItems: "start" }}>
         
-                {/* Product Image Container */}
+        {/* Product Image Container */}
         <div style={{ 
           background: "#f0f0eb", 
           borderRadius: "var(--radius-lg)", 
@@ -53,15 +59,15 @@ export default function ProductPage() {
           alignItems: "center",
           padding: "var(--space-6)",
           minHeight: "400px",
-          maxHeight: "600px" // Stops the container from growing infinitely
+          maxHeight: "600px" 
         }}>
           <img 
             src={product.imageUrl} 
             alt={product.name} 
             style={{ 
               width: "100%", 
-              maxWidth: "350px", // Forces the image to be a reasonable size
-              maxHeight: "450px", // Keeps the height in check
+              maxWidth: "350px", 
+              maxHeight: "450px", 
               objectFit: "contain" 
             }} 
           />
@@ -70,16 +76,26 @@ export default function ProductPage() {
         {/* Product Details */}
         <div>
           <span className="tb-eyebrow">{product.brand}</span>
-         <h1 style={{ fontSize: "var(--fs-2xl)", fontWeight: 600, margin: "var(--space-2) 0" }}>{product.name}</h1>
+          <h1 style={{ fontSize: "var(--fs-2xl)", fontWeight: 600, margin: "var(--space-2) 0" }}>{product.name}</h1>
           <p style={{ fontSize: "var(--fs-2xl)", color: "var(--color-gold)", fontWeight: 600, marginBottom: "var(--space-4)" }}>{formatPKR(product.price)}</p>
           <p style={{ color: "var(--color-muted)", marginBottom: "var(--space-6)", lineHeight: 1.7 }}>{product.description}</p>
-           <div style={{ background: "var(--color-near-white)", padding: "var(--space-5)", borderRadius: "var(--radius-md)", marginBottom: "var(--space-6)" }}>
+          
+          <div style={{ background: "var(--color-near-white)", padding: "var(--space-5)", borderRadius: "var(--radius-md)", marginBottom: "var(--space-6)" }}>
             <h3 style={{ fontSize: "var(--fs-lg)", marginBottom: "var(--space-3)" }}>Specifications</h3>
             
             <div style={{ display: "flex", justifyContent: "space-between", borderBottom: "1px solid var(--border-light)", padding: "10px 0" }}>
               <span style={{ color: "var(--color-muted)" }}>Brand</span>
               <span style={{ fontWeight: 500 }}>{product.brand}</span>
             </div>
+
+            {/* 👇 HERE IS THE NEW STORAGE ROW 👇 */}
+            {extractStorage(product.name, product.description) && (
+              <div style={{ display: "flex", justifyContent: "space-between", borderBottom: "1px solid var(--border-light)", padding: "10px 0" }}>
+                <span style={{ color: "var(--color-muted)" }}>Storage</span>
+                <span style={{ fontWeight: 500 }}>{extractStorage(product.name, product.description)}</span>
+              </div>
+            )}
+            {/* 👆 END OF STORAGE ROW 👆 */}
             
             <div style={{ display: "flex", justifyContent: "space-between", padding: "10px 0" }}>
               <span style={{ color: "var(--color-muted)" }}>Category</span>
@@ -87,13 +103,12 @@ export default function ProductPage() {
             </div>
           </div>
 
-                   <button 
+          <button 
             className="tb-btn tb-btn--primary tb-btn--lg" 
             style={{ width: "100%", marginBottom: "var(--space-6)" }}
             onClick={() => addToCart({ ...product, image: product.imageUrl })}
-            disabled={product.stockQuantity === 0}
           >
-            {product.stockQuantity > 0 ? "Add to Cart" : "Out of Stock"}
+            Add to Cart
           </button>
 
           {/* Trust & Delivery Block */}

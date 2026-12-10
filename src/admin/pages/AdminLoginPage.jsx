@@ -1,13 +1,18 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { Eye, EyeOff } from "lucide-react"; // <-- 1. Import the icons
 
 export default function AdminLoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  
+  // 2. Add the state for toggling the password visibility
+  const [showPassword, setShowPassword] = useState(false); 
+  
   const navigate = useNavigate();
 
-    const handleLogin = async (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
     setLoading(true);
 
@@ -22,8 +27,7 @@ export default function AdminLoginPage() {
       
       const data = await res.json();
       
-      // Save the real token from C#
-      localStorage.setItem("techbox_admin", "true"); // Kept for your existing layout check
+      localStorage.setItem("techbox_admin", "true"); 
       localStorage.setItem("techbox_token", data.token); 
       
       navigate("/admin");
@@ -38,8 +42,9 @@ export default function AdminLoginPage() {
     <div className="tb-login">
       <div className="tb-login__card">
         <div className="tb-login__brand" style={{ display: "flex", justifyContent: "center", marginBottom: "var(--space-6)" }}>
-         <img src="/logo.png.png" alt="Techbox" style={{ height: "120px", width: "auto" }} />
+          <img src="/logo.png" alt="Techbox" style={{ height: "70px", width: "auto" }} />
         </div>
+        
         <h1 className="tb-login__title">Admin Portal</h1>
         <p className="tb-login__desc">Sign in to manage your store.</p>
 
@@ -54,17 +59,41 @@ export default function AdminLoginPage() {
               required 
             />
           </div>
+          
+          {/* 3. This is the updated password field block */}
           <div className="tb-login__field">
             <label>Password</label>
-            <input 
-              type="password" 
-              value={password} 
-              onChange={(e) => setPassword(e.target.value)} 
-              placeholder="••••••••"
-              required 
-            />
+            <div style={{ position: "relative" }}>
+              <input 
+                type={showPassword ? "text" : "password"} 
+                value={password} 
+                onChange={(e) => setPassword(e.target.value)} 
+                placeholder="••••••••"
+                required 
+                style={{ width: "100%", paddingRight: "40px" }} // Make room for the icon
+              />
+              <button 
+                type="button" 
+                onClick={() => setShowPassword(!showPassword)}
+                style={{ 
+                  position: "absolute", 
+                  right: "10px", 
+                  top: "50%", 
+                  transform: "translateY(-50%)", 
+                  background: "none", 
+                  border: "none", 
+                  cursor: "pointer", 
+                  color: "var(--color-muted)",
+                  display: "flex",
+                  alignItems: "center"
+                }}
+              >
+                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
+            </div>
           </div>
-          <button type="submit" className="tb-btn tb-btn--primary tb-btn--full" disabled={loading}>
+
+          <button type="submit" className="tb-btn tb-btn--primary tb-btn--md" disabled={loading} style={{ width: "100%", marginTop: "var(--space-2)" }}>
             {loading ? "Signing in..." : "Sign In"}
           </button>
         </form>

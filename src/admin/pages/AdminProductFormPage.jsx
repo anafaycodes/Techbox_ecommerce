@@ -10,9 +10,9 @@ export default function AdminProductFormPage() {
   const [formData, setFormData] = useState({
     name: "",
     brand: "Apple",
+    category: "iPhone", 
     description: "",
-    price: "",
-    stock: ""
+    price: ""
   });
   
   const [imageFile, setImageFile] = useState(null);
@@ -26,7 +26,7 @@ export default function AdminProductFormPage() {
     const file = e.target.files[0];
     if (file) {
       setImageFile(file);
-      setImagePreview(URL.createObjectURL(file)); // Creates a local preview URL
+      setImagePreview(URL.createObjectURL(file));
     }
   };
 
@@ -35,22 +35,20 @@ export default function AdminProductFormPage() {
     setLoading(true);
 
     try {
-      let finalImageUrl = "https://images.unsplash.com/photo-1592750475338-74b7b21085ab"; // Fallback
+      let finalImageUrl = "https://images.unsplash.com/photo-1592750475338-74b7b21085ab"; 
 
-      // 1. If user selected an image, upload it first
       if (imageFile) {
         const uploadRes = await uploadImage(imageFile);
         finalImageUrl = uploadRes.url;
       }
 
-      // 2. Create the product with the real image URL
       const productData = {
         name: formData.name,
         brand: formData.brand,
-        category: formData.brand === "Apple" ? "iPhone" : "Android",
+        category: formData.category, 
         description: formData.description,
         price: parseFloat(formData.price) || 0,
-        stockQuantity: parseInt(formData.stock) || 0,
+        stockQuantity: 9999, // <-- Set to a high number since we no longer track stock
         sku: `SKU-${Date.now()}`,
         imageUrl: finalImageUrl,
         isActive: true
@@ -80,21 +78,28 @@ export default function AdminProductFormPage() {
             <label>Product Name</label>
             <input type="text" name="name" value={formData.name} onChange={handleChange} placeholder="e.g. iPhone 15 Pro" required />
           </div>
+          
           <div className="tb-admin-field">
             <label>Brand</label>
-            <select name="brand" value={formData.brand} onChange={handleChange} required>
-              <option value="Apple">Apple</option>
-              <option value="Samsung">Samsung</option>
-              <option value="Google">Google</option>
+            <input type="text" name="brand" value={formData.brand} onChange={handleChange} placeholder="e.g. Apple, Tecno, Infinix" required list="brand-options" />
+            <datalist id="brand-options">
+              <option value="Apple" /><option value="Samsung" /><option value="Google" />
+              <option value="OnePlus" /><option value="Xiaomi" /><option value="Tecno" /><option value="Infinix" />
+            </datalist>
+          </div>
+
+          <div className="tb-admin-field">
+            <label>Category</label>
+            <select name="category" value={formData.category} onChange={handleChange} required className="tb-filter-select" style={{ width: "100%", padding: "12px 16px" }}>
+              <option value="iPhone">iPhone</option>
+              <option value="Android">Android</option>
+              <option value="Accessories">Accessories</option>
             </select>
           </div>
+
           <div className="tb-admin-field">
             <label>Price (PKR)</label>
             <input type="number" name="price" value={formData.price} onChange={handleChange} placeholder="e.g. 250000" required />
-          </div>
-          <div className="tb-admin-field">
-            <label>Stock Quantity</label>
-            <input type="number" name="stock" value={formData.stock} onChange={handleChange} placeholder="e.g. 10" required />
           </div>
         </div>
 
@@ -103,7 +108,6 @@ export default function AdminProductFormPage() {
           <textarea rows="3" name="description" value={formData.description} onChange={handleChange} placeholder="Enter product description..." required></textarea>
         </div>
 
-        {/* Image Upload Field */}
         <div className="tb-admin-field">
           <label>Product Image</label>
           <div style={{ display: "flex", alignItems: "center", gap: "var(--space-4)", marginTop: "8px" }}>

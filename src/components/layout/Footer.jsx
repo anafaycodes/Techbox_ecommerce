@@ -24,9 +24,7 @@ export default function Footer() {
           <div>
             <div className="tb-footer__heading">Policies</div>
             <div className="tb-footer__links">
-              <Link to="/delivery">Delivery</Link>
-              <Link to="/returns">Returns</Link>
-              <Link to="/warranty">Warranty</Link>
+              <Link to="/delivery">Delivery</Link>             
               <Link to="/privacy">Privacy</Link>
             </div>
           </div>

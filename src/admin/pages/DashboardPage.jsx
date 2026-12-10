@@ -35,7 +35,7 @@ export default function DashboardPage() {
   const stats = [
     { label: "Total Orders", value: totalOrders, icon: ShoppingBag, trend: "All time" },
     { label: "Total Revenue", value: formatPKR(totalRevenue), icon: TrendingUp, trend: "From confirmed orders" },
-    { label: "Pending Orders", value: pendingOrders, icon: AlertTriangle, trend: "Needs attention", color: "#D9534F" },
+    //{ label: "Pending Orders", value: pendingOrders, icon: AlertTriangle, trend: "Needs attention", color: "#D9534F" },
     { label: "Completed Orders", value: totalOrders - pendingOrders, icon: CheckCircle, trend: "Delivered or Dispatched" },
   ];
 

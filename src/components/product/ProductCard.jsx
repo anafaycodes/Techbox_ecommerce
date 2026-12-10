@@ -36,7 +36,7 @@ export default function ProductCard({ product, onAdd }) {
         <div className="tb-product-card__meta">
           <span>{product.brand}</span>
           <span aria-hidden="true">·</span>
-          <span>{product.storage || product.category}</span>
+                    <span>{product.name.match(/\b(64|128|256|512)GB\b|\b1TB\b/i)?.[0]?.toUpperCase() || product.category}</span>
         </div>
         <Link to={`/product/${product.id || product.slug}`} className="tb-product-card__title">{product.name}</Link>
         <div className="tb-product-card__footer">
@@ -46,7 +46,7 @@ export default function ProductCard({ product, onAdd }) {
             className="tb-product-card__add"
             aria-label={`Add ${product.name} to cart`}
             onClick={() => onAdd?.(product)}
-            disabled={!product.inStock && product.stockQuantity === 0}
+            
           >
             <Plus size={16} aria-hidden="true" />
           </button>

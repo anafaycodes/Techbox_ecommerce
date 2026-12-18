@@ -10,7 +10,6 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 
-// 1. Swagger Config
 builder.Services.AddSwaggerGen(c =>
 {
     c.SwaggerDoc("v1", new OpenApiInfo { Title = "Techbox API", Version = "v1" });
@@ -24,11 +23,10 @@ builder.Services.AddSwaggerGen(c =>
     });
 });
 
-// 2. Database
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-// 3. CORS (Allows localhost, Vercel, techbox.com, www, and preview URLs)
+// Allow any origin (fixes Vercel, www, preview URLs)
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowReact", policy =>
@@ -40,7 +38,6 @@ builder.Services.AddCors(options =>
     });
 });
 
-// 4. JWT Authentication
 var jwtKey = builder.Configuration["Jwt:Key"] ?? "DefaultSecretKeyForTechbox12345!";
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -74,6 +71,5 @@ app.UseCors("AllowReact");
 
 app.UseAuthentication();
 app.UseAuthorization();
-
 app.MapControllers();
 app.Run();

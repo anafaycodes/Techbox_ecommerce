@@ -42,7 +42,7 @@ export default function AdminLoginPage() {
     <div className="tb-login">
       <div className="tb-login__card">
         <div className="tb-login__brand" style={{ display: "flex", justifyContent: "center", marginBottom: "var(--space-6)" }}>
-          <img src="/logo.png" alt="Techbox" style={{ height: "70px", width: "auto" }} />
+          <img src="/logo.png.png" alt="Techbox" style={{ height: "70px", width: "auto" }} />
         </div>
 
         <h1 className="tb-login__title">Admin Portal</h1>

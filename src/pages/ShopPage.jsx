@@ -22,6 +22,15 @@ export default function ShopPage() {
   }, []);
 
   const availableBrands = ["All", ...new Set(products.map(p => p.brand))];
+  
+  const defaultStorages = ["32GB", "64GB", "128GB", "256GB", "512GB", "1TB"];
+  const availableStorages = [
+    "All",
+    ...new Set([
+      ...defaultStorages,
+      ...products.map(p => p.storage).filter(s => s && s !== "N/A")
+    ])
+  ];
 
   useEffect(() => {
     setSearchInput(urlSearch);
@@ -38,43 +47,37 @@ export default function ShopPage() {
   };
 
   let filtered = products.filter((p) => {
-    const matchSearch = p.name.toLowerCase().includes(urlSearch.toLowerCase()) || p.description.toLowerCase().includes(urlSearch.toLowerCase());
+    const matchSearch =
+      p.name.toLowerCase().includes(urlSearch.toLowerCase()) ||
+      p.description.toLowerCase().includes(urlSearch.toLowerCase());
     const matchBrand = urlBrand === "All" || p.brand === urlBrand;
     const matchCategory = urlCategory === "All" || p.category === urlCategory;
-    const matchStorage = urlStorage === "All" || p.name.toLowerCase().includes(urlStorage.toLowerCase()) || p.description.toLowerCase().includes(urlStorage.toLowerCase());
+    const matchStorage = urlStorage === "All" || p.storage === urlStorage;
     return matchSearch && matchBrand && matchCategory && matchStorage;
   });
 
   if (sort === "price-asc") filtered.sort((a, b) => a.price - b.price);
   if (sort === "price-desc") filtered.sort((a, b) => b.price - a.price);
 
-    return (
+  return (
     <div className="tb-container" style={{ paddingTop: "var(--space-7)", paddingBottom: "var(--space-9)" }}>
-      
       <h1 className="tb-section-heading__title" style={{ marginBottom: "var(--space-6)" }}>
         {urlCategory === "All" ? "All Phones" : `${urlCategory}s`}
       </h1>
       
-      {/* Grid Layout: Sidebar Left, Products Right */}
+      {/* LEFT SIDEBAR + RIGHT PRODUCTS */}
       <div className="shop-layout" style={{ display: "grid", gridTemplateColumns: "280px 1fr", gap: "var(--space-7)", alignItems: "start" }}>
         
-        {/* LEFT SIDE: STICKY SIDEBAR */}
         <aside className="shop-sidebar" style={{ 
-          position: "sticky", 
-          top: "100px", 
-          background: "var(--color-white)", 
-          padding: "var(--space-5)", 
-          borderRadius: "var(--radius-lg)", 
-          border: "1px solid var(--border-light)", 
-          boxShadow: "var(--shadow-soft)",
-          display: "flex",
-          flexDirection: "column",
-          gap: "var(--space-4)"
+          position: "sticky", top: "100px", background: "var(--color-white)",
+          padding: "var(--space-5)", borderRadius: "var(--radius-lg)",
+          border: "1px solid var(--border-light)", boxShadow: "var(--shadow-soft)",
+          display: "flex", flexDirection: "column", gap: "var(--space-4)"
         }}>
           <h3 style={{ fontSize: "var(--fs-lg)", fontWeight: 600, borderBottom: "1px solid var(--border-light)", paddingBottom: "12px" }}>Filters</h3>
 
           <div>
-            <label style={{ display: "block", fontSize: "var(--fs-sm)", fontWeight: 500, marginBottom: "6px", color: "var(--color-charcoal)" }}>Search</label>
+            <label style={{ display: "block", fontSize: "var(--fs-sm)", fontWeight: 500, marginBottom: "6px" }}>Search</label>
             <input 
               type="text" placeholder="Search models..." value={searchInput}
               onChange={(e) => { setSearchInput(e.target.value); updateFilters("q", e.target.value); }}
@@ -83,35 +86,33 @@ export default function ShopPage() {
           </div>
 
           <div>
-            <label style={{ display: "block", fontSize: "var(--fs-sm)", fontWeight: 500, marginBottom: "6px", color: "var(--color-charcoal)" }}>Brand</label>
+            <label style={{ display: "block", fontSize: "var(--fs-sm)", fontWeight: 500, marginBottom: "6px" }}>Brand</label>
             <select value={urlBrand} onChange={(e) => updateFilters("brand", e.target.value)} className="tb-filter-select" style={{ width: "100%" }}>
               {availableBrands.map(b => <option key={b} value={b}>{b === "All" ? "All Brands" : b}</option>)}
             </select>
           </div>
 
           <div>
-            <label style={{ display: "block", fontSize: "var(--fs-sm)", fontWeight: 500, marginBottom: "6px", color: "var(--color-charcoal)" }}>Category</label>
+            <label style={{ display: "block", fontSize: "var(--fs-sm)", fontWeight: 500, marginBottom: "6px" }}>Category</label>
             <select value={urlCategory} onChange={(e) => updateFilters("category", e.target.value)} className="tb-filter-select" style={{ width: "100%" }}>
               <option value="All">All Categories</option>
               <option value="iPhone">iPhone</option>
               <option value="Android">Android</option>
+              <option value="Accessories">Accessories</option>
             </select>
           </div>
 
           <div>
-            <label style={{ display: "block", fontSize: "var(--fs-sm)", fontWeight: 500, marginBottom: "6px", color: "var(--color-charcoal)" }}>Storage</label>
+            <label style={{ display: "block", fontSize: "var(--fs-sm)", fontWeight: 500, marginBottom: "6px" }}>Storage</label>
             <select value={urlStorage} onChange={(e) => updateFilters("storage", e.target.value)} className="tb-filter-select" style={{ width: "100%" }}>
-              <option value="All">Any Storage</option>
-              <option value="64GB">64GB</option>
-              <option value="128GB">128GB</option>
-              <option value="256GB">256GB</option>
-              <option value="512GB">512GB</option>
-              <option value="1TB">1TB</option>
+              {availableStorages.map(s => (
+                <option key={s} value={s}>{s === "All" ? "Any Storage" : s}</option>
+              ))}
             </select>
           </div>
 
           <div>
-            <label style={{ display: "block", fontSize: "var(--fs-sm)", fontWeight: 500, marginBottom: "6px", color: "var(--color-charcoal)" }}>Sort By</label>
+            <label style={{ display: "block", fontSize: "var(--fs-sm)", fontWeight: 500, marginBottom: "6px" }}>Sort By</label>
             <select value={sort} onChange={(e) => setSort(e.target.value)} className="tb-filter-select" style={{ width: "100%" }}>
               <option value="relevance">Relevance</option>
               <option value="price-asc">Price: Low to High</option>
@@ -124,7 +125,6 @@ export default function ShopPage() {
           </button>
         </aside>
 
-        {/* RIGHT SIDE: PRODUCTS */}
         <div>
           {filtered.length === 0 ? (
             <div className="tb-placeholder" style={{ minHeight: "40vh" }}>
@@ -139,7 +139,6 @@ export default function ShopPage() {
             </div>
           )}
         </div>
-
       </div>
     </div>
   );

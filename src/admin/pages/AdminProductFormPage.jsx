@@ -10,7 +10,8 @@ export default function AdminProductFormPage() {
   const [formData, setFormData] = useState({
     name: "",
     brand: "Apple",
-    category: "iPhone", 
+    category: "iPhone",
+    storage: "128GB",
     description: "",
     price: ""
   });
@@ -35,7 +36,7 @@ export default function AdminProductFormPage() {
     setLoading(true);
 
     try {
-      let finalImageUrl = "https://images.unsplash.com/photo-1592750475338-74b7b21085ab"; 
+      let finalImageUrl = "https://images.unsplash.com/photo-1592750475338-74b7b21085ab";
 
       if (imageFile) {
         const uploadRes = await uploadImage(imageFile);
@@ -45,10 +46,11 @@ export default function AdminProductFormPage() {
       const productData = {
         name: formData.name,
         brand: formData.brand,
-        category: formData.category, 
+        category: formData.category,
+        storage: formData.storage, // <-- NEW
         description: formData.description,
         price: parseFloat(formData.price) || 0,
-        stockQuantity: 9999, // <-- Set to a high number since we no longer track stock
+        stockQuantity: 9999,
         sku: `SKU-${Date.now()}`,
         imageUrl: finalImageUrl,
         isActive: true
@@ -76,12 +78,12 @@ export default function AdminProductFormPage() {
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "var(--space-4)" }}>
           <div className="tb-admin-field">
             <label>Product Name</label>
-            <input type="text" name="name" value={formData.name} onChange={handleChange} placeholder="e.g. iPhone 15 Pro" required />
+            <input type="text" name="name" value={formData.name} onChange={handleChange} placeholder="e.g. Samsung A07" required />
           </div>
           
           <div className="tb-admin-field">
             <label>Brand</label>
-            <input type="text" name="brand" value={formData.brand} onChange={handleChange} placeholder="e.g. Apple, Tecno, Infinix" required list="brand-options" />
+            <input type="text" name="brand" value={formData.brand} onChange={handleChange} placeholder="e.g. Apple, Samsung, Tecno" required list="brand-options" />
             <datalist id="brand-options">
               <option value="Apple" /><option value="Samsung" /><option value="Google" />
               <option value="OnePlus" /><option value="Xiaomi" /><option value="Tecno" /><option value="Infinix" />
@@ -94,6 +96,19 @@ export default function AdminProductFormPage() {
               <option value="iPhone">iPhone</option>
               <option value="Android">Android</option>
               <option value="Accessories">Accessories</option>
+            </select>
+          </div>
+
+          <div className="tb-admin-field">
+            <label>Storage</label>
+            <select name="storage" value={formData.storage} onChange={handleChange} required className="tb-filter-select" style={{ width: "100%", padding: "12px 16px" }}>
+              <option value="32GB">32GB</option>
+              <option value="64GB">64GB</option>
+              <option value="128GB">128GB</option>
+              <option value="256GB">256GB</option>
+              <option value="512GB">512GB</option>
+              <option value="1TB">1TB</option>
+              <option value="N/A">N/A</option>
             </select>
           </div>
 

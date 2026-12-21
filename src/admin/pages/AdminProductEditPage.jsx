@@ -9,9 +9,8 @@ export default function AdminProductEditPage() {
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(true);
   
-  // 1. Removed 'stock' from the initial state
   const [formData, setFormData] = useState({
-    id: "", name: "", brand: "Apple", category: "iPhone", description: "", price: "", sku: ""
+    id: "", name: "", brand: "Apple", category: "iPhone", storage: "128GB", description: "", price: "", sku: ""
   });
   
   const [imageFile, setImageFile] = useState(null);
@@ -21,12 +20,12 @@ export default function AdminProductEditPage() {
     getProducts().then(data => {
       const product = data.find(p => p.id === id);
       if (product) {
-        // 2. Removed 'stock' from the data mapping
         setFormData({
           id: product.id,
           name: product.name,
           brand: product.brand,
           category: product.category,
+          storage: product.storage || "128GB",
           description: product.description,
           price: product.price,
           sku: product.sku
@@ -52,22 +51,22 @@ export default function AdminProductEditPage() {
     setLoading(true);
 
     try {
-      let finalImageUrl = imagePreview; 
+      let finalImageUrl = imagePreview;
 
       if (imageFile) {
         const uploadRes = await uploadImage(imageFile);
         finalImageUrl = uploadRes.url;
       }
 
-      // 3. Forced stockQuantity to 9999
       const productData = {
         id: formData.id,
         name: formData.name,
         brand: formData.brand,
         category: formData.category,
+        storage: formData.storage, // <-- NEW
         description: formData.description,
         price: parseFloat(formData.price) || 0,
-        stockQuantity: 9999, // <-- Fixed here
+        stockQuantity: 9999,
         sku: formData.sku,
         imageUrl: finalImageUrl,
         isActive: true
@@ -116,10 +115,21 @@ export default function AdminProductEditPage() {
             </select>
           </div>
           <div className="tb-admin-field">
+            <label>Storage</label>
+            <select name="storage" value={formData.storage} onChange={handleChange} required className="tb-filter-select" style={{ width: "100%", padding: "12px 16px" }}>
+              <option value="32GB">32GB</option>
+              <option value="64GB">64GB</option>
+              <option value="128GB">128GB</option>
+              <option value="256GB">256GB</option>
+              <option value="512GB">512GB</option>
+              <option value="1TB">1TB</option>
+              <option value="N/A">N/A</option>
+            </select>
+          </div>
+          <div className="tb-admin-field">
             <label>Price (PKR)</label>
             <input type="number" name="price" value={formData.price} onChange={handleChange} required />
           </div>
-          {/* 4. The Stock Quantity input field was deleted from here */}
         </div>
 
         <div className="tb-admin-field">
@@ -128,7 +138,7 @@ export default function AdminProductEditPage() {
         </div>
 
         <div className="tb-admin-field">
-          <label>Product Image (Leave empty to keep current)</label>
+          <label>Product Image</label>
           <div style={{ display: "flex", alignItems: "center", gap: "var(--space-4)", marginTop: "8px" }}>
             <div style={{ width: "80px", height: "80px", borderRadius: "var(--radius-md)", background: "#F4F6F8", border: "1px dashed var(--border-light)", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
               {imagePreview ? <img src={imagePreview} alt="Preview" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : <Upload size={24} style={{ color: "var(--color-muted)" }} />}

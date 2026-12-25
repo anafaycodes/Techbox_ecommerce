@@ -1,24 +1,50 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Upload } from "lucide-react";
+import { ArrowLeft, Upload, Trash2 } from "lucide-react";
 import { getProducts, updateProduct, uploadImage } from "../../services/apiClient";
+
+function parseExistingGallery(product) {
+  if (!product) return [];
+  let urls = [];
+  if (product.imageUrls) {
+    try {
+      const parsed = JSON.parse(product.imageUrls);
+      if (Array.isArray(parsed)) urls = parsed.filter(Boolean);
+    } catch {
+      urls = product.imageUrls.split(",").map((s) => s.trim()).filter(Boolean);
+    }
+  }
+  if (product.imageUrl && !urls.includes(product.imageUrl)) {
+    urls = [product.imageUrl, ...urls];
+  }
+  if (urls.length === 0 && product.imageUrl) urls = [product.imageUrl];
+  return urls;
+}
 
 export default function AdminProductEditPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(true);
-  
+
   const [formData, setFormData] = useState({
-    id: "", name: "", brand: "Apple", category: "iPhone", storage: "128GB", description: "", price: "", sku: ""
+    id: "",
+    name: "",
+    brand: "Apple",
+    category: "iPhone",
+    storage: "128GB",
+    description: "",
+    price: "",
+    sku: "",
   });
-  
-  const [imageFile, setImageFile] = useState(null);
-  const [imagePreview, setImagePreview] = useState(null);
+
+  const [existingImages, setExistingImages] = useState([]);
+  const [newFiles, setNewFiles] = useState([]);
+  const [newPreviews, setNewPreviews] = useState([]);
 
   useEffect(() => {
-    getProducts().then(data => {
-      const product = data.find(p => p.id === id);
+    getProducts().then((data) => {
+      const product = data.find((p) => p.id === id);
       if (product) {
         setFormData({
           id: product.id,
@@ -28,9 +54,9 @@ export default function AdminProductEditPage() {
           storage: product.storage || "128GB",
           description: product.description,
           price: product.price,
-          sku: product.sku
+          sku: product.sku,
         });
-        setImagePreview(product.imageUrl);
+        setExistingImages(parseExistingGallery(product));
       }
       setFetching(false);
     });
@@ -38,12 +64,23 @@ export default function AdminProductEditPage() {
 
   const handleChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
 
-  const handleImageChange = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      setImageFile(file);
-      setImagePreview(URL.createObjectURL(file));
-    }
+  const handleNewImagesChange = (e) => {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+    const updated = [...newFiles, ...files];
+    setNewFiles(updated);
+    setNewPreviews(updated.map((f) => URL.createObjectURL(f)));
+    e.target.value = "";
+  };
+
+  const removeExistingImage = (url) => {
+    setExistingImages(existingImages.filter((u) => u !== url));
+  };
+
+  const removeNewImage = (index) => {
+    const updated = newFiles.filter((_, i) => i !== index);
+    setNewFiles(updated);
+    setNewPreviews(updated.map((f) => URL.createObjectURL(f)));
   };
 
   const handleSubmit = async (e) => {
@@ -51,11 +88,15 @@ export default function AdminProductEditPage() {
     setLoading(true);
 
     try {
-      let finalImageUrl = imagePreview;
+      let uploadedUrls = [...existingImages];
 
-      if (imageFile) {
-        const uploadRes = await uploadImage(imageFile);
-        finalImageUrl = uploadRes.url;
+      for (const file of newFiles) {
+        const uploadRes = await uploadImage(file);
+        if (uploadRes?.url) uploadedUrls.push(uploadRes.url);
+      }
+
+      if (uploadedUrls.length === 0) {
+        uploadedUrls = ["https://images.unsplash.com/photo-1592750475338-74b7b21085ab"];
       }
 
       const productData = {
@@ -63,13 +104,14 @@ export default function AdminProductEditPage() {
         name: formData.name,
         brand: formData.brand,
         category: formData.category,
-        storage: formData.storage, // <-- NEW
+        storage: formData.storage,
         description: formData.description,
         price: parseFloat(formData.price) || 0,
         stockQuantity: 9999,
         sku: formData.sku,
-        imageUrl: finalImageUrl,
-        isActive: true
+        imageUrl: uploadedUrls[0],
+        imageUrls: JSON.stringify(uploadedUrls),
+        isActive: true,
       };
 
       await updateProduct(id, productData);
@@ -86,13 +128,18 @@ export default function AdminProductEditPage() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-5)" }}>
-      <button onClick={() => navigate("/admin/products")} style={{ display: "flex", alignItems: "center", gap: "8px", color: "var(--color-muted)", fontSize: "var(--fs-sm)", width: "fit-content" }}>
+      <button
+        onClick={() => navigate("/admin/products")}
+        style={{ display: "flex", alignItems: "center", gap: "8px", color: "var(--color-muted)", fontSize: "var(--fs-sm)", width: "fit-content" }}
+      >
         <ArrowLeft size={16} /> Back to Products
       </button>
 
       <form onSubmit={handleSubmit} className="tb-admin-card" style={{ display: "flex", flexDirection: "column", gap: "var(--space-5)" }}>
-        <h2 style={{ fontSize: "var(--fs-lg)", borderBottom: "1px solid var(--border-light)", paddingBottom: "var(--space-3)" }}>Edit Product</h2>
-        
+        <h2 style={{ fontSize: "var(--fs-lg)", borderBottom: "1px solid var(--border-light)", paddingBottom: "var(--space-3)" }}>
+          Edit Product
+        </h2>
+
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "var(--space-4)" }}>
           <div className="tb-admin-field">
             <label>Product Name</label>
@@ -138,12 +185,38 @@ export default function AdminProductEditPage() {
         </div>
 
         <div className="tb-admin-field">
-          <label>Product Image</label>
-          <div style={{ display: "flex", alignItems: "center", gap: "var(--space-4)", marginTop: "8px" }}>
-            <div style={{ width: "80px", height: "80px", borderRadius: "var(--radius-md)", background: "#F4F6F8", border: "1px dashed var(--border-light)", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
-              {imagePreview ? <img src={imagePreview} alt="Preview" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : <Upload size={24} style={{ color: "var(--color-muted)" }} />}
-            </div>
-            <input type="file" accept="image/*" onChange={handleImageChange} style={{ padding: "8px", border: "1px solid var(--border-light)", borderRadius: "var(--radius-md)" }} />
+          <label>Product Images</label>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "12px", marginTop: "8px" }}>
+            {existingImages.map((url, index) => (
+              <div key={`existing-${url}-${index}`} style={{ position: "relative", width: "80px", height: "80px", borderRadius: "var(--radius-md)", overflow: "hidden", border: "1px solid var(--border-light)" }}>
+                <img src={url} alt={`Existing ${index + 1}`} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                <button
+                  type="button"
+                  onClick={() => removeExistingImage(url)}
+                  style={{ position: "absolute", top: "2px", right: "2px", background: "rgba(0,0,0,0.7)", color: "#fff", borderRadius: "50%", padding: "4px", display: "flex" }}
+                >
+                  <Trash2 size={12} />
+                </button>
+              </div>
+            ))}
+
+            {newPreviews.map((src, index) => (
+              <div key={`new-${index}`} style={{ position: "relative", width: "80px", height: "80px", borderRadius: "var(--radius-md)", overflow: "hidden", border: "1px solid var(--color-gold)" }}>
+                <img src={src} alt={`New ${index + 1}`} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                <button
+                  type="button"
+                  onClick={() => removeNewImage(index)}
+                  style={{ position: "absolute", top: "2px", right: "2px", background: "rgba(0,0,0,0.7)", color: "#fff", borderRadius: "50%", padding: "4px", display: "flex" }}
+                >
+                  <Trash2 size={12} />
+                </button>
+              </div>
+            ))}
+
+            <label style={{ width: "80px", height: "80px", borderRadius: "var(--radius-md)", background: "#F4F6F8", border: "1px dashed var(--border-light)", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
+              <Upload size={24} style={{ color: "var(--color-muted)" }} />
+              <input type="file" accept="image/*" multiple onChange={handleNewImagesChange} style={{ display: "none" }} />
+            </label>
           </div>
         </div>
 
